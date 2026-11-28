@@ -115,6 +115,29 @@ function hapus_foto($nama) {
     }
 }
 
+// Foto piagam disimpan di uploads/piagam/. Mengembalikan nama file, atau false (pesan di $error).
+function simpan_piagam($file, &$error) {
+    if (!isset($file) || $file['error'] === UPLOAD_ERR_NO_FILE) { $error = 'Foto piagam wajib dilampirkan.'; return false; }
+    if ($file['error'] !== UPLOAD_ERR_OK) { $error = 'Upload foto piagam gagal.'; return false; }
+    if ($file['size'] > 3 * 1024 * 1024) { $error = 'Ukuran foto piagam maksimal 3 MB.'; return false; }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    $izin = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    if (!isset($izin[$mime])) { $error = 'Format foto piagam harus JPG, PNG, atau WEBP.'; return false; }
+    $dir = __DIR__ . '/uploads/piagam/';
+    if (!is_dir($dir)) mkdir($dir, 0777, true);
+    $nama = uniqid('piagam_', true) . '.' . $izin[$mime];
+    if (!move_uploaded_file($file['tmp_name'], $dir . $nama)) { $error = 'Gagal menyimpan foto piagam.'; return false; }
+    return $nama;
+}
+
+function hapus_piagam($nama) {
+    if ($nama) {
+        $p = __DIR__ . '/uploads/piagam/' . basename($nama);
+        if (is_file($p)) unlink($p);
+    }
+}
+
+
 function flash($pesan = null) {
     if ($pesan !== null) { $_SESSION['flash'] = $pesan; return; }
     $p = $_SESSION['flash'] ?? null;
