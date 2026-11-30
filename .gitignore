@@ -1,0 +1,6 @@
+uploads/*
+!uploads/.gitkeep
+*.csv
+db_arok_taekwondo*.sql
+backup_*.sql
+database.sql
